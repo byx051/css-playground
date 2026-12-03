@@ -14,4 +14,4 @@ small ui effects built with plain css + a little js. no frameworks, no libraries
 | 06 | bounce loader | staggered keyframes |
 | + | cursor trail | canvas particles that fade out |
 
-everything lives in one `index.html` — open it locally or fork and add your own.
+everything lives in one `index.html`: open it locally or fork and add your own.

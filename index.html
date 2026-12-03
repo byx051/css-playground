@@ -14,31 +14,25 @@
   .cell{position:relative;height:220px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
   .cell small{position:absolute;left:14px;bottom:10px;color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
 
-  /* 01 aurora text */
   .aurora{font-size:38px;font-weight:800;background:linear-gradient(90deg,#8fb573,#3ec7a6,#e8e8e8,#8fb573);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:au 6s linear infinite}
   @keyframes au{to{background-position:300% 0}}
 
-  /* 02 spinning border */
   @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
   .spin{width:150px;height:96px;border-radius:14px;display:grid;place-items:center;font-weight:600;
     background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),transparent 70%,var(--g)) border-box;border:2px solid transparent;animation:sp 3s linear infinite}
   @keyframes sp{to{--a:360deg}}
 
-  /* 03 glitch */
   .glitch{position:relative;font:800 34px ui-monospace,monospace}
   .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0}
   .glitch::before{color:#3ec7a6;animation:gl 2.2s infinite steps(2);clip-path:inset(0 0 55% 0)}
   .glitch::after{color:#c7563e;animation:gl 1.8s infinite steps(2) reverse;clip-path:inset(55% 0 0 0)}
   @keyframes gl{0%,90%{transform:none}92%{transform:translate(-3px,1px)}95%{transform:translate(3px,-1px)}}
 
-  /* 04 magnetic button */
   .mag{all:unset;cursor:pointer;padding:12px 22px;border-radius:999px;background:var(--g);color:#0a0a0a;font-weight:700;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 
-  /* 05 tilt card */
   .tilt{width:170px;height:110px;border-radius:14px;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#ffffff30,transparent 50%),linear-gradient(135deg,#1e2a1a,#0f140e);
     border:1px solid #2a3a25;transform:perspective(600px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .1s;display:grid;place-items:center;font-weight:600}
 
-  /* 06 loader */
   .dots{display:flex;gap:8px}
   .dots i{width:12px;height:12px;border-radius:50%;background:var(--g);animation:b 1s infinite ease-in-out}
   .dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}
@@ -64,7 +58,6 @@
 <canvas id="trail"></canvas>
 
 <script>
-// 04 magnetic button
 const mag = document.getElementById("mag");
 mag.parentElement.addEventListener("mousemove", (e) => {
   const r = mag.getBoundingClientRect();
@@ -73,7 +66,6 @@ mag.parentElement.addEventListener("mousemove", (e) => {
 });
 mag.parentElement.addEventListener("mouseleave", () => (mag.style.transform = ""));
 
-// 05 tilt
 const tilt = document.getElementById("tilt");
 tilt.addEventListener("mousemove", (e) => {
   const r = tilt.getBoundingClientRect();
@@ -85,7 +77,6 @@ tilt.addEventListener("mousemove", (e) => {
 });
 tilt.addEventListener("mouseleave", () => ["--rx", "--ry"].forEach((p) => tilt.style.removeProperty(p)));
 
-// cursor trail
 const c = document.getElementById("trail"), ctx = c.getContext("2d");
 const pts = [];
 const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio); };
