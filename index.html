@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>css-playground</title>
+<style>
+  :root{--bg:#070707;--card:#101010;--line:#1d1d1d;--text:#e8e8e8;--muted:#7d7d7d;--g:#8fb573}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100vh;padding:48px 20px}
+  h1{font-size:28px;text-align:center;letter-spacing:-.02em}
+  .sub{color:var(--muted);text-align:center;margin:6px 0 36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;max-width:960px;margin:auto}
+  .cell{position:relative;height:220px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+  .cell small{position:absolute;left:14px;bottom:10px;color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
+
+  /* 01 aurora text */
+  .aurora{font-size:38px;font-weight:800;background:linear-gradient(90deg,#8fb573,#3ec7a6,#e8e8e8,#8fb573);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:au 6s linear infinite}
+  @keyframes au{to{background-position:300% 0}}
+
+  /* 02 spinning border */
+  @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+  .spin{width:150px;height:96px;border-radius:14px;display:grid;place-items:center;font-weight:600;
+    background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),transparent 70%,var(--g)) border-box;border:2px solid transparent;animation:sp 3s linear infinite}
+  @keyframes sp{to{--a:360deg}}
+
+  /* 03 glitch */
+  .glitch{position:relative;font:800 34px ui-monospace,monospace}
+  .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0}
+  .glitch::before{color:#3ec7a6;animation:gl 2.2s infinite steps(2);clip-path:inset(0 0 55% 0)}
+  .glitch::after{color:#c7563e;animation:gl 1.8s infinite steps(2) reverse;clip-path:inset(55% 0 0 0)}
+  @keyframes gl{0%,90%{transform:none}92%{transform:translate(-3px,1px)}95%{transform:translate(3px,-1px)}}
+
+  /* 04 magnetic button */
+  .mag{all:unset;cursor:pointer;padding:12px 22px;border-radius:999px;background:var(--g);color:#0a0a0a;font-weight:700;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+
+  /* 05 tilt card */
+  .tilt{width:170px;height:110px;border-radius:14px;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#ffffff30,transparent 50%),linear-gradient(135deg,#1e2a1a,#0f140e);
+    border:1px solid #2a3a25;transform:perspective(600px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .1s;display:grid;place-items:center;font-weight:600}
+
+  /* 06 loader */
+  .dots{display:flex;gap:8px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:var(--g);animation:b 1s infinite ease-in-out}
+  .dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}
+  @keyframes b{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-14px);opacity:1}}
+
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+  footer{text-align:center;color:var(--muted);margin-top:36px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>css-playground</h1>
+<p class="sub">small effects, no libraries. move your mouse around.</p>
+
+<div class="grid">
+  <div class="cell"><span class="aurora">aurora</span><small>01 · background-clip text</small></div>
+  <div class="cell"><div class="spin">@property</div><small>02 · animated conic border</small></div>
+  <div class="cell"><span class="glitch" data-t="glitch">glitch</span><small>03 · clip-path glitch</small></div>
+  <div class="cell"><button class="mag" id="mag">magnetic</button><small>04 · magnetic button</small></div>
+  <div class="cell"><div class="tilt" id="tilt">tilt me</div><small>05 · 3d tilt + glare</small></div>
+  <div class="cell"><div class="dots"><i></i><i></i><i></i></div><small>06 · bounce loader</small></div>
+</div>
+<footer>made by <a href="https://github.com/byx051" style="color:var(--g)">byx051</a></footer>
+<canvas id="trail"></canvas>
+
+<script>
+// 04 magnetic button
+const mag = document.getElementById("mag");
+mag.parentElement.addEventListener("mousemove", (e) => {
+  const r = mag.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  mag.style.transform = `translate(${dx * 0.35}px, ${dy * 0.35}px)`;
+});
+mag.parentElement.addEventListener("mouseleave", () => (mag.style.transform = ""));
+
+// 05 tilt
+const tilt = document.getElementById("tilt");
+tilt.addEventListener("mousemove", (e) => {
+  const r = tilt.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  tilt.style.setProperty("--rx", `${(0.5 - py) * 18}deg`);
+  tilt.style.setProperty("--ry", `${(px - 0.5) * 18}deg`);
+  tilt.style.setProperty("--x", `${px * 100}%`);
+  tilt.style.setProperty("--y", `${py * 100}%`);
+});
+tilt.addEventListener("mouseleave", () => ["--rx", "--ry"].forEach((p) => tilt.style.removeProperty(p)));
+
+// cursor trail
+const c = document.getElementById("trail"), ctx = c.getContext("2d");
+const pts = [];
+const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio); };
+fit(); addEventListener("resize", fit);
+addEventListener("mousemove", (e) => pts.push({ x: e.clientX, y: e.clientY, life: 1 }));
+(function loop() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    p.life -= 0.035;
+    if (p.life <= 0) { pts.splice(i, 1); continue; }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6 * p.life, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(143,181,115,${p.life * 0.5})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
